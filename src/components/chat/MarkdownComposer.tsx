@@ -1,9 +1,32 @@
-import { forwardRef, useEffect, useImperativeHandle } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  type ReactNode,
+} from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import Placeholder from "@tiptap/extension-placeholder";
 import CharacterCount from "@tiptap/extension-character-count";
+import { Bold01, Italic01, Heading01, List, Code01 } from "@untitledui/icons";
+
+function OrderedListIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10 5h11M10 12h11M10 19h11M3 4l2-1v5M3 12h3l-3 4h3M3 19h3v3H3" />
+    </svg>
+  );
+}
 
 export type MarkdownComposerHandle = {
   getMarkdown: () => string;
@@ -15,6 +38,7 @@ type Props = {
   initialMarkdown: string;
   disabled: boolean;
   onChange: (markdown: string) => void;
+  sendAction: ReactNode;
 };
 
 /**
@@ -25,7 +49,10 @@ type Props = {
  * formatação ou enviar HTML para o backend.
  */
 export const MarkdownComposer = forwardRef<MarkdownComposerHandle, Props>(
-  function MarkdownComposer({ initialMarkdown, disabled, onChange }, ref) {
+  function MarkdownComposer(
+    { initialMarkdown, disabled, onChange, sendAction },
+    ref,
+  ) {
     const editor = useEditor({
       extensions: [
         StarterKit.configure({
@@ -45,8 +72,7 @@ export const MarkdownComposer = forwardRef<MarkdownComposerHandle, Props>(
           "aria-multiline": "true",
           "aria-describedby": "reforminha-editor-help",
           spellcheck: "true",
-          className:
-            "min-h-10 px-3 py-2 text-sm leading-relaxed text-ink outline-none",
+          class: "chat-md-input",
         },
       },
       onUpdate: ({ editor: current }) => onChange(current.getMarkdown()),
@@ -93,84 +119,80 @@ export const MarkdownComposer = forwardRef<MarkdownComposerHandle, Props>(
       {
         label: "Negrito",
         title: "Negrito (Ctrl+B)",
-        text: "B",
-        className: "font-bold",
+        Icon: Bold01,
         active: formatting?.bold,
         action: () => editor?.chain().focus().toggleBold().run(),
       },
       {
         label: "Itálico",
         title: "Itálico (Ctrl+I)",
-        text: "I",
-        className: "italic",
+        Icon: Italic01,
         active: formatting?.italic,
         action: () => editor?.chain().focus().toggleItalic().run(),
       },
       {
         label: "Título",
         title: "Título de seção",
-        text: "H",
-        className: "font-semibold",
+        Icon: Heading01,
         active: formatting?.heading,
         action: () => editor?.chain().focus().toggleHeading({ level: 2 }).run(),
       },
       {
         label: "Lista com marcadores",
         title: "Lista com marcadores",
-        text: "•",
-        className: "font-semibold",
+        Icon: List,
         active: formatting?.bulletList,
         action: () => editor?.chain().focus().toggleBulletList().run(),
       },
       {
         label: "Lista numerada",
         title: "Lista numerada",
-        text: "1.",
-        className: "font-semibold",
+        Icon: OrderedListIcon,
         active: formatting?.orderedList,
         action: () => editor?.chain().focus().toggleOrderedList().run(),
       },
       {
         label: "Código",
         title: "Código",
-        text: "</>",
-        className: "font-mono text-[10px]",
+        Icon: Code01,
         active: formatting?.code,
         action: () => editor?.chain().focus().toggleCode().run(),
       },
     ];
 
     return (
-      <div className="chat-md-composer min-w-0 flex-1 overflow-hidden rounded-xl border border-line-strong bg-white focus-within:outline-2 focus-within:outline-accent">
-        <div
-          role="toolbar"
-          aria-label="Formatar mensagem"
-          className="flex flex-wrap items-center gap-0.5 border-b border-line px-1.5 py-1"
-        >
-          {controls.map((button) => (
-            <button
-              key={button.label}
-              type="button"
-              title={button.title}
-              aria-label={button.label}
-              aria-pressed={button.active ?? false}
-              disabled={disabled || !editor}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={button.action}
-              className={
-                "flex size-8 items-center justify-center rounded-md text-xs text-brand hover:bg-soft disabled:opacity-40 " +
-                button.className +
-                (button.active ? " bg-soft ring-1 ring-line-strong" : "")
-              }
-            >
-              {button.text}
-            </button>
-          ))}
-        </div>
+      <div className="chat-md-composer min-w-0 w-full rounded-xl border border-line-strong bg-white focus-within:outline-2 focus-within:outline-accent">
         <EditorContent
           editor={editor}
-          className="max-h-28 min-h-12 overflow-y-auto"
+          className="max-h-28 min-h-16 overflow-y-auto overflow-x-hidden rounded-t-xl"
         />
+        <div className="flex items-center justify-between gap-2 border-t border-line px-2 py-1.5">
+          <div
+            role="toolbar"
+            aria-label="Formatar mensagem"
+            className="flex min-w-0 flex-wrap items-center gap-0.5"
+          >
+            {controls.map((button) => (
+              <button
+                key={button.label}
+                type="button"
+                title={button.title}
+                aria-label={button.label}
+                aria-pressed={button.active ?? false}
+                disabled={disabled || !editor}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={button.action}
+                className={
+                  "flex size-7 shrink-0 items-center justify-center rounded-md text-xs text-brand hover:bg-soft disabled:opacity-40 " +
+                  (button.active ? " bg-soft ring-1 ring-line-strong" : "")
+                }
+              >
+                <button.Icon aria-hidden="true" className="size-4" />
+              </button>
+            ))}
+          </div>
+          {sendAction}
+        </div>
       </div>
     );
   },

@@ -283,33 +283,33 @@ export function ReforminhaChat() {
             onSubmit={(event) => void send(event)}
             className="shrink-0 border-t border-line bg-surface px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:p-3"
           >
-            <div className="flex items-end gap-2">
-              <Suspense
-                fallback={
-                  <p
-                    role="status"
-                    className="flex min-h-12 min-w-0 flex-1 items-center rounded-xl border border-line px-3 text-sm text-muted"
+            <Suspense
+              fallback={
+                <p
+                  role="status"
+                  className="flex min-h-24 items-center rounded-xl border border-line px-3 text-sm text-muted"
+                >
+                  Preparando editor...
+                </p>
+              }
+            >
+              <MarkdownComposer
+                ref={composerRef}
+                initialMarkdown={draft}
+                disabled={busy}
+                onChange={setDraft}
+                sendAction={
+                  <button
+                    type="submit"
+                    disabled={!draft.trim() || draft.length > 1800 || busy}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand text-white hover:bg-brand-mid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+                    aria-label="Enviar mensagem"
                   >
-                    Preparando editor...
-                  </p>
+                    <Send01 className="size-5" aria-hidden="true" />
+                  </button>
                 }
-              >
-                <MarkdownComposer
-                  ref={composerRef}
-                  initialMarkdown={draft}
-                  disabled={busy}
-                  onChange={setDraft}
-                />
-              </Suspense>
-              <button
-                type="submit"
-                disabled={!draft.trim() || draft.length > 1800 || busy}
-                className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white hover:bg-brand-mid disabled:opacity-50"
-                aria-label="Enviar mensagem"
-              >
-                <Send01 className="size-5" aria-hidden="true" />
-              </button>
-            </div>
+              />
+            </Suspense>
             <div className="mt-1 flex items-center justify-between gap-2">
               <p id="reforminha-editor-help" className="text-[11px] text-muted">
                 Formatação ao digitar · Enter quebra linha · Envie pelo botão
